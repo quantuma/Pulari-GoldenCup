@@ -311,14 +311,11 @@
       }
     }
 
-    function renderAll() {
-      const ticketsTotal = renderDailyCollectionTable();
-      const passTotals = renderPassTable();
-      const expenseTotal = renderExpenseTable();
-
-      const netCash = (ticketsTotal + passTotals.paid) - expenseTotal;
-      document.getElementById('kpiNetBalance').textContent = fmtINR(netCash);
-    }
+   function renderAll() {
+  renderDailyCollectionTable();
+  renderPassTable();
+  renderExpenseTable();
+}
 
     // 1. Daily Collection Report (grouped by Date & Ticket Price)
     function renderDailyCollectionTable() {

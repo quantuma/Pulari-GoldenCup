@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulari Golden Cup — Live Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
+  <style>
+    :root {
+      --primary: #0f5132;
+      --primary-dark: #093520;
+      --bg: #f4f7f6;
+      --card-border: #e2e8f0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: #1e293b;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      color: #fff;
+      padding: 1.15rem 0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .topbar h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .topbar small {
+      opacity: 0.85;
+      font-size: 0.85rem;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--card-border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      height: 100%;
+    }
+
+    .kpi-card.kpi-blue { border-left-color: #0284c7; }
+    .kpi-card.kpi-amber { border-left-color: #d97706; }
+    .kpi-card.kpi-red { border-left-color: #dc2626; }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+    }
+
+    .kpi-val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0.2rem 0;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+
+    .dash-card {
+      background: #fff;
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+
+    .dash-card-header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--card-border);
+      padding: 0.95rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .dash-card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .table thead th {
+      background-color: #f1f5f9;
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-top: none;
+      border-bottom: 1px solid var(--card-border);
+      white-space: nowrap;
+    }
+
+    .table td {
+      vertical-align: middle;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .table tfoot th, .table tfoot td {
+      background-color: #f8fafc;
+      font-weight: 700;
+      border-top: 2px solid #cbd5e1;
+    }
+
+    .badge-price {
+      background-color: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+      padding: 0.3em 0.6em;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+
+    .text-due { color: #dc2626; font-weight: 700; }
+    .text-paid { color: #0f5132; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between">
+      <div>
+        <h1>Pulari Golden Cup</h1>
+        <small>Live Collection, Passes &amp; Expenditure Report</small>
+      </div>
+      <div class="mt-2 mt-sm-0">
+        <button id="refreshBtn" class="btn btn-light btn-sm font-weight-bold" onclick="loadDashboard()">
+          Refresh Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container my-4">
+    <div id="demoBanner" class="alert alert-warning py-2 px-3 small" style="display:none;">
+      <strong>Preview Mode:</strong> Paste your deployed Google Apps Script Web App URL into <code>API_URL</code> inside this file to load live Google Sheet records.
+    </div>
+
+    <!-- Top Summary Strip (No Budget) -->
+    <div class="row mb-4">
+      <div class="col-6 col-lg-3 mb-3 mb-lg-0">
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-label">Daily Ticket Collection</div>
+          <div class="kpi-val" id="kpiTicketTotal">₹0</div>
+          <div class="kpi-sub" id="kpiTicketQty">0 tickets sold</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3 mb-3 mb-lg-0">
+        <div class="kpi-card kpi-amber">
+          <div class="kpi-label">Season &amp; Volunteer Passes</div>
+          <div class="kpi-val" id="kpiPassPaid">₹0</div>
+          <div class="kpi-sub" id="kpiPassDues">Dues: ₹0</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card kpi-red">
+          <div class="kpi-label">Total Expenses Made</div>
+          <div class="kpi-val" id="kpiExpenseTotal">₹0</div>
+          <div class="kpi-sub" id="kpiExpenseCount">0 approved entries</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="kpi-card">
+          <div class="kpi-label">Net Cash in Hand</div>
+          <div class="kpi-val" id="kpiNetBalance">₹0</div>
+          <div class="kpi-sub">(Ticket + Pass Paid) − Expenses</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 1. THE DAILY COLLECTION REPORT (AS PER VARYING TICKET PRICE)        -->
+    <!-- =================================================================== -->
+    <section class="dash-card">
+      <div class="dash-card-header">
+        <h2 class="dash-card-title">1. Daily Collection Report (By Ticket Price)</h2>
+        <span class="badge badge-light border" id="dailyReportMeta">0 days recorded</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Ticket Price Breakdown (Price × Sold)</th>
+              <th class="text-right">Total Tickets Sold</th>
+              <th class="text-right">Daily Collection (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="dailyCollectionBody">
+            <tr><td colspan="4" class="text-center text-muted py-4">Loading daily collections...</td></tr>
+          </tbody>
+          <tfoot id="dailyCollectionFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 2. SEASON TICKET & VOLUNTEER PASS ISSUED (AMOUNT & DUES)            -->
+    <!-- =================================================================== -->
+    <section class="dash-card">
+      <div class="dash-card-header">
+        <h2 class="dash-card-title">2. Season Ticket &amp; Volunteer Pass Summary</h2>
+        <span class="badge badge-light border">Active Issued Passes</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Pass Category</th>
+              <th class="text-right">Records</th>
+              <th class="text-right">No. of Passes Issued</th>
+              <th class="text-right">Total Issued Amount (₹)</th>
+              <th class="text-right">Amount Collected (₹)</th>
+              <th class="text-right">Balance Dues (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="passSummaryBody">
+            <tr><td colspan="6" class="text-center text-muted py-4">Loading pass summary...</td></tr>
+          </tbody>
+          <tfoot id="passSummaryFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. TABLE OF EXPENSES MADE (NO BUDGET)                               -->
+    <!-- =================================================================== -->
+    <section class="dash-card">
+      <div class="dash-card-header">
+        <h2 class="dash-card-title">3. Expenses Made</h2>
+        <input type="text" id="expenseSearch" class="form-control form-control-sm" style="max-width: 260px;" placeholder="Filter expenses..." oninput="renderExpenseTable()" />
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Paid To</th>
+              <th>Mode</th>
+              <th class="text-right">Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="expenseTableBody">
+            <tr><td colspan="6" class="text-center text-muted py-4">Loading expenses...</td></tr>
+          </tbody>
+          <tfoot id="expenseTableFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Paste your Google Apps Script Web App URL here:
+    const API_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL';
+
+    let dashboardData = {
+      expenses: [],
+      passSummary: { vp: { n: 0, qty: 0, price: 0, paid: 0 }, st: { n: 0, qty: 0, price: 0, paid: 0 } },
+      ticketSummary: { totalTickets: 0, totalAmount: 0, byDate: [], byTier: [] },
+      tickets: []
+    };
+
+    const fmtINR = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
+    async function loadDashboard() {
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true;
+      btn.textContent = 'Loading...';
+
+      try {
+        let data;
+        if (!API_URL || API_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL') {
+          document.getElementById('demoBanner').style.display = 'block';
+          data = getDemoData();
+        } else {
+          document.getElementById('demoBanner').style.display = 'none';
+          const res = await fetch(API_URL);
+          data = await res.json();
+          if (!data.ok) throw new Error(data.error || 'Failed to load dashboard');
+        }
+
+        dashboardData = data;
+        renderAll();
+      } catch (err) {
+        alert('Error loading dashboard: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Refresh Data';
+      }
+    }
+
+    function renderAll() {
+      const ticketsTotal = renderDailyCollectionTable();
+      const passTotals = renderPassTable();
+      const expenseTotal = renderExpenseTable();
+
+      const netCash = (ticketsTotal + passTotals.paid) - expenseTotal;
+      document.getElementById('kpiNetBalance').textContent = fmtINR(netCash);
+    }
+
+    // 1. Daily Collection Report (grouped by Date & Ticket Price)
+    function renderDailyCollectionTable() {
+      const tbody = document.getElementById('dailyCollectionBody');
+      const tfoot = document.getElementById('dailyCollectionFoot');
+      const ts = dashboardData.ticketSummary || {};
+      const rawTickets = dashboardData.tickets || [];
+
+      // Group by date -> price tier so varying ticket prices per day are clearly shown
+      const dateMap = {};
+
+      if (rawTickets.length > 0) {
+        rawTickets.forEach(t => {
+          const d = t.date || 'Unknown';
+          const p = Number(t.price) || 0;
+          const q = Number(t.qty) || 0;
+          const amt = Number(t.total) || (p * q);
+
+          if (!dateMap[d]) dateMap[d] = { date: d, tiers: {}, totalQty: 0, totalAmt: 0 };
+          if (!dateMap[d].tiers[p]) dateMap[d].tiers[p] = { price: p, qty: 0, amt: 0 };
+          dateMap[d].tiers[p].qty += q;
+          dateMap[d].tiers[p].amt += amt;
+          dateMap[d].totalQty += q;
+          dateMap[d].totalAmt += amt;
+        });
+      } else if (Array.isArray(ts.byDate) && ts.byDate.length > 0) {
+        // Fallback if backend returns aggregated ticketSummary.byDate
+        ts.byDate.forEach(d => {
+          dateMap[d.date] = {
+            date: d.date,
+            tiers: d.tiers || {},
+            totalQty: Number(d.qty) || 0,
+            totalAmt: Number(d.total) || 0
+          };
+        });
+      }
+
+      const days = Object.values(dateMap).sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById('dailyReportMeta').textContent = `${days.length} day(s) recorded`;
+
+      if (days.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">No daily ticket collections recorded yet.</td></tr>';
+        tfoot.innerHTML = '';
+        document.getElementById('kpiTicketTotal').textContent = '₹0';
+        document.getElementById('kpiTicketQty').textContent = '0 tickets sold';
+        return 0;
+      }
+
+      let grandQty = 0;
+      let grandAmt = 0;
+
+      tbody.innerHTML = days.map(day => {
+        grandQty += day.totalQty;
+        grandAmt += day.totalAmt;
+
+        const tierList = Object.values(day.tiers).sort((a, b) => a.price - b.price);
+        const tierBadges = tierList.length > 0
+          ? tierList.map(tr => `<span class="badge-price mr-1 mb-1 d-inline-block">₹${tr.price} × ${tr.qty} = ${fmtINR(tr.amt)}</span>`).join(' ')
+          : '<span class="text-muted small">All ticket tiers combined</span>';
+
+        return `
+          <tr>
+            <td><strong>${esc(day.date)}</strong></td>
+            <td style="white-space: normal;">${tierBadges}</td>
+            <td class="text-right">${day.totalQty.toLocaleString('en-IN')}</td>
+            <td class="text-right font-weight-bold">${fmtINR(day.totalAmt)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="2">Total Daily Ticket Collections</td>
+          <td class="text-right">${grandQty.toLocaleString('en-IN')}</td>
+          <td class="text-right">${fmtINR(grandAmt)}</td>
+        </tr>
+      `;
+
+      document.getElementById('kpiTicketTotal').textContent = fmtINR(grandAmt);
+      document.getElementById('kpiTicketQty').textContent = `${grandQty.toLocaleString('en-IN')} tickets sold`;
+      return grandAmt;
+    }
+
+    // 2. Season Ticket & Volunteer Pass Table (Issued Count, Issued Amount, Collected, Dues)
+    function renderPassTable() {
+      const ps = dashboardData.passSummary || {};
+      const st = ps.st || { n: 0, qty: 0, price: 0, paid: 0 };
+      const vp = ps.vp || { n: 0, qty: 0, price: 0, paid: 0 };
+
+      const rows = [
+        {
+          label: 'Season Ticket',
+          records: Number(st.n) || 0,
+          qty: Number(st.qty) || 0,
+          issuedAmt: Number(st.price) || 0,
+          paidAmt: Number(st.paid) || 0
+        },
+        {
+          label: 'Volunteer Pass',
+          records: Number(vp.n) || 0,
+          qty: Number(vp.qty) || 0,
+          issuedAmt: Number(vp.price) || 0,
+          paidAmt: Number(vp.paid) || 0
+        }
+      ];
+
+      let totRec = 0, totQty = 0, totIssued = 0, totPaid = 0, totDue = 0;
+
+      document.getElementById('passSummaryBody').innerHTML = rows.map(r => {
+        const due = Math.max(0, r.issuedAmt - r.paidAmt);
+        totRec += r.records;
+        totQty += r.qty;
+        totIssued += r.issuedAmt;
+        totPaid += r.paidAmt;
+        totDue += due;
+
+        return `
+          <tr>
+            <td><strong>${esc(r.label)}</strong></td>
+            <td class="text-right">${r.records}</td>
+            <td class="text-right font-weight-bold">${r.qty}</td>
+            <td class="text-right">${fmtINR(r.issuedAmt)}</td>
+            <td class="text-right text-paid">${fmtINR(r.paidAmt)}</td>
+            <td class="text-right ${due > 0 ? 'text-due' : 'text-muted'}">${fmtINR(due)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('passSummaryFoot').innerHTML = `
+        <tr>
+          <td>Total Passes</td>
+          <td class="text-right">${totRec}</td>
+          <td class="text-right">${totQty}</td>
+          <td class="text-right">${fmtINR(totIssued)}</td>
+          <td class="text-right text-paid">${fmtINR(totPaid)}</td>
+          <td class="text-right ${totDue > 0 ? 'text-due' : ''}">${fmtINR(totDue)}</td>
+        </tr>
+      `;
+
+      document.getElementById('kpiPassPaid').textContent = fmtINR(totPaid);
+      document.getElementById('kpiPassDues').textContent = `Dues: ${fmtINR(totDue)}`;
+      return { issued: totIssued, paid: totPaid, due: totDue };
+    }
+
+    // 3. Expenses Made Table (No Budget)
+    function renderExpenseTable() {
+      const tbody = document.getElementById('expenseTableBody');
+      const tfoot = document.getElementById('expenseTableFoot');
+      const allExpenses = dashboardData.expenses || [];
+      const q = (document.getElementById('expenseSearch').value || '').toLowerCase().trim();
+
+      const totalAllExpenses = allExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      document.getElementById('kpiExpenseTotal').textContent = fmtINR(totalAllExpenses);
+      document.getElementById('kpiExpenseCount').textContent = `${allExpenses.length} approved entries`;
+
+      const filtered = allExpenses.filter(e =>
+        !q ||
+        (e.date || '').toLowerCase().includes(q) ||
+        (e.category || '').toLowerCase().includes(q) ||
+        (e.description || '').toLowerCase().includes(q) ||
+        (e.paidTo || '').toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No expenses found.</td></tr>';
+        tfoot.innerHTML = '';
+        return totalAllExpenses;
+      }
+
+      let shownTotal = 0;
+      tbody.innerHTML = filtered.map(e => {
+        const amt = Number(e.amount) || 0;
+        shownTotal += amt;
+        return `
+          <tr>
+            <td>${esc(e.date)}</td>
+            <td>${esc(e.category || '-')}</td>
+            <td style="white-space: normal;">${esc(e.description)}</td>
+            <td>${esc(e.paidTo || '-')}</td>
+            <td>${esc(e.mode || '-')}</td>
+            <td class="text-right font-weight-bold">${fmtINR(amt)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="5">Total Expenses Made${q ? ' (Filtered)' : ''}</td>
+          <td class="text-right">${fmtINR(shownTotal)}</td>
+        </tr>
+      `;
+
+      return totalAllExpenses;
+    }
+
+    function getDemoData() {
+      return {
+        ok: true,
+        tickets: [
+          { date: '2026-11-26', price: 50, qty: 240, total: 12000 },
+          { date: '2026-11-26', price: 100, qty: 45, total: 4500 },
+          { date: '2026-11-25', price: 20, qty: 180, total: 3600 },
+          { date: '2026-11-25', price: 30, qty: 210, total: 6300 },
+          { date: '2026-11-25', price: 50, qty: 150, total: 7500 }
+        ],
+        passSummary: {
+          st: { n: 38, qty: 45, price: 22500, paid: 19000 },
+          vp: { n: 22, qty: 22, price: 0, paid: 0 }
+        },
+        expenses: [
+          { date: '2026-11-25', category: 'Ground & Maintenance', description: 'Turf leveling and line marking', paidTo: 'Malappuram Ground Works', mode: 'UPI', amount: 6500 },
+          { date: '2026-11-26', category: 'Referees & Officials', description: 'Match officials allowance', paidTo: 'Referee Panel', mode: 'Cash', amount: 8000 }
+        ]
+      };
+    }
+
+    window.addEventListener('DOMContentLoaded', loadDashboard);
+  </script>
+</body>
+</html>

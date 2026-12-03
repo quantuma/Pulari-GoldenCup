@@ -1,538 +1,853 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ml">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pulari Golden Cup — Live Dashboard</title>
-  <link rel="icon" type="image/png" href="https://pulariartsandsportsclub.github.io/membershipfees/PULARI.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulari Golden Cup · സാമ്പത്തിക ഡാഷ്‌ബോർഡ്</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" type="image/png" href="https://pulariartsandsportsclub.github.io/membershipfees/PULARI.png">
 <link rel="preload" as="image" href="https://pulariartsandsportsclub.github.io/membershipfees/PULARI.png">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
-  <style>
-    :root {
-      --primary: #0f5132;
-      --primary-dark: #093520;
-      --bg: #f4f7f6;
-      --card-border: #e2e8f0;
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f3;
+    --card: #ffffff;
+    --ink: #17231d;
+    --muted: #5a6a62;
+    --border: #dfe6e0;
+    --primary: #0f5132;
+    --primary-light: #e8f3ed;
+    --gold: #d99b00;
+    --gold-light: #fef7e6;
+    --blue: #1d5fa7;
+    --blue-light: #ebf3fc;
+    --danger: #b42318;
+    --danger-light: #fef3f2;
+    --radius: 16px;
+    --shadow: 0 4px 18px rgba(15, 35, 24, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans Malayalam', 'Inter', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    padding-bottom: 48px;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0b3d25 0%, #14633e 100%);
+    color: #fff;
+    padding: 20px 16px 26px;
+    box-shadow: 0 4px 20px rgba(11, 61, 37, 0.18);
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand h1 {
+    font-size: clamp(1.35rem, 3vw, 1.85rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .brand p {
+    font-size: 0.92rem;
+    opacity: 0.88;
+    margin-top: 2px;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Language Switcher */
+  .lang-switch {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    padding: 3px;
+  }
+  .lang-switch button {
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .lang-switch button.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  }
+
+  .btn-refresh {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-refresh:hover { background: rgba(255, 255, 255, 0.26); }
+
+  .status-bar {
+    margin-top: 12px;
+    font-size: 0.82rem;
+    opacity: 0.85;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    display: inline-block;
+  }
+  .dot.err { background: #f87171; }
+
+  /* Error Banner */
+  .banner {
+    background: var(--danger-light);
+    color: var(--danger);
+    border: 1px solid #fecdca;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-top: 18px;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  /* Summary Hero Grid */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-top: 22px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--primary);
+  }
+  .kpi.gold::before { background: var(--gold); }
+  .kpi.blue::before { background: var(--blue); }
+  .kpi.red::before { background: var(--danger); }
+
+  .kpi-label {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .kpi-val {
+    font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+    font-weight: 800;
+    margin: 6px 0 4px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi.red .kpi-val { color: var(--danger); }
+  .kpi-sub {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  /* Section Cards */
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin-top: 22px;
+    box-shadow: var(--shadow);
+  }
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sec-head h2 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .sec-head span {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Pass & Season Ticket Cards */
+  .pass-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .pass-box {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    background: #fafcfa;
+  }
+  .pass-box h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--border);
+    font-size: 0.92rem;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row strong { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .due-txt { color: var(--danger); }
+  .paid-txt { color: var(--primary); }
+
+  /* Two Column Split */
+  .split {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+    margin-top: 22px;
+  }
+  .split .section { margin-top: 0; }
+
+  /* Progress Bars */
+  .bar-item { margin-bottom: 14px; }
+  .bar-item:last-child { margin-bottom: 0; }
+  .bar-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    margin-bottom: 5px;
+  }
+  .bar-top span { font-weight: 600; }
+  .bar-top b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .track {
+    height: 9px;
+    background: #e9eeea;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--primary);
+    transition: width 0.4s ease;
+  }
+  .fill.gold { background: var(--gold); }
+
+  /* Tables */
+  .tbl-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+    background: #f8faf8;
+  }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tag {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+  .sub-note {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .empty {
+    text-align: center;
+    padding: 28px 12px;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  .pending-note {
+    margin-top: 10px;
+    font-size: 0.83rem;
+    color: var(--muted);
+  }
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-logo {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    object-fit: cover;
+    background: #ffffff;
+    padding: 3px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    flex-shrink: 0;
+  }
+  @media (max-width: 480px) {
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
     }
-
-    body {
-      background-color: var(--bg);
-      color: #1e293b;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-
-    .topbar {
-      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
-      color: #fff;
-      padding: 1.15rem 0;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-    }
-
-    .topbar h1 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin: 0;
-    }
-
-    .topbar small {
-      opacity: 0.85;
-      font-size: 0.85rem;
-    }
-
-    .kpi-card {
-      background: #fff;
-      border: 1px solid var(--card-border);
-      border-left: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: 1rem 1.15rem;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-      height: 100%;
-    }
-
-    .kpi-card.kpi-blue { border-left-color: #0284c7; }
-    .kpi-card.kpi-amber { border-left-color: #d97706; }
-    .kpi-card.kpi-red { border-left-color: #dc2626; }
-
-    .kpi-label {
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #64748b;
-    }
-
-    .kpi-val {
-      font-size: 1.45rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin: 0.2rem 0;
-    }
-
-    .kpi-sub {
-      font-size: 0.78rem;
-      color: #64748b;
-    }
-
-    .dash-card {
-      background: #fff;
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-      margin-bottom: 1.5rem;
-      overflow: hidden;
-    }
-
-    .dash-card-header {
-      background: #ffffff;
-      border-bottom: 1px solid var(--card-border);
-      padding: 0.95rem 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .dash-card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin: 0;
-    }
-
-    .table thead th {
-      background-color: #f1f5f9;
-      color: #475569;
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      border-top: none;
-      border-bottom: 1px solid var(--card-border);
-      white-space: nowrap;
-    }
-
-    .table td {
-      vertical-align: middle;
-      font-size: 0.88rem;
-      white-space: nowrap;
-    }
-
-    .table tfoot th, .table tfoot td {
-      background-color: #f8fafc;
-      font-weight: 700;
-      border-top: 2px solid #cbd5e1;
-    }
-
-    .badge-price {
-      background-color: #e0f2fe;
-      color: #0369a1;
-      font-weight: 700;
-      padding: 0.3em 0.6em;
-      border-radius: 999px;
-      font-size: 0.78rem;
-    }
-
-    .text-due { color: #dc2626; font-weight: 700; }
-    .text-paid { color: #0f5132; font-weight: 700; }
-  </style>
+  }
+</style>
 </head>
 <body>
 
-  <header class="topbar">
-    <div class="container d-flex flex-wrap align-items-center justify-content-between">
-      <div>
-         <h1> <img src="https://pulariartsandsportsclub.github.io/membershipfees/PULARI.png"  width="70" height="70" />
-        Pulari Golden Cup</h1>
-        <small>Live Collection, Passes &amp; Expenditure Report</small>
+<header>
+  <div class="wrap">
+    <div class="top-bar">
+      <div class="brand">
+
+         <h1 id="tTitle"><img class="brand-logo" src="https://pulariartsandsportsclub.github.io/membershipfees/PULARI.png"   />പുലരി ഗോൾഡൻ കപ്പ്</h1> 
+        <p id="tSub">ടൂർണമെന്റ് വരുമാനവും ചെലവും · തത്സമയ കണക്കുകൾ</p>
       </div>
-      <div class="mt-2 mt-sm-0">
-        <button id="refreshBtn" class="btn btn-light btn-sm font-weight-bold" onclick="loadDashboard()">
-          Refresh Data
-        </button>
+      <div class="controls">
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button type="button" id="btnMl" class="active">മലയാളം</button>
+          <button type="button" id="btnEn">English</button>
+        </div>
+        <button type="button" class="btn-refresh" id="btnRefresh">↻ പുതുക്കുക</button>
       </div>
     </div>
-  </header>
+    <div class="status-bar">
+      <span class="dot" id="statusDot"></span>
+      <span id="syncText">വിവരങ്ങൾ ശേഖരിക്കുന്നു...</span>
+    </div>
+  </div>
+</header>
 
-  <main class="container my-4">
-    <div id="demoBanner" class="alert alert-warning py-2 px-3 small" style="display:none;">
-      <strong>Preview Mode:</strong> Paste your deployed Google Apps Script Web App URL into <code>API_URL</code> inside this file to load live Google Sheet records.
+<main class="wrap">
+  <div id="errBox"></div>
+
+  <!-- 1. Top 4 Main KPIs -->
+  <section class="hero-grid">
+    <div class="kpi">
+      <div class="kpi-label" data-i18n="kpiColLabel">ആകെ ഗേറ്റ് കളക്ഷൻ</div>
+      <div class="kpi-val" id="vColTotal">₹0</div>
+      <div class="kpi-sub" id="vColSub">0 എൻട്രികൾ</div>
     </div>
 
-    <!-- Top Summary Strip (No Budget) -->
-    <div class="row mb-4">
-      <div class="col-6 col-lg-3 mb-3 mb-lg-0">
-        <div class="kpi-card kpi-blue">
-          <div class="kpi-label">Daily Ticket Collection</div>
-          <div class="kpi-val" id="kpiTicketTotal">₹0</div>
-          <div class="kpi-sub" id="kpiTicketQty">0 tickets sold</div>
-        </div>
-      </div>
-      <div class="col-6 col-lg-3 mb-3 mb-lg-0">
-        <div class="kpi-card kpi-amber">
-          <div class="kpi-label">Season &amp; Volunteer Passes</div>
-          <div class="kpi-val" id="kpiPassPaid">₹0</div>
-          <div class="kpi-sub" id="kpiPassDues">Dues: ₹0</div>
-        </div>
-      </div>
-      <div class="col-6 col-lg-3">
-        <div class="kpi-card kpi-red">
-          <div class="kpi-label">Total Expenses Made</div>
-          <div class="kpi-val" id="kpiExpenseTotal">₹0</div>
-          <div class="kpi-sub" id="kpiExpenseCount">0 approved entries</div>
-        </div>
-      </div>
-       
+    <div class="kpi gold">
+      <div class="kpi-label" data-i18n="kpiPassPaidLabel">സീസൺ ടിക്കറ്റ് &amp; വളണ്ടിയർ പാസ് (ലഭിച്ചത്)</div>
+      <div class="kpi-val" id="vPassPaid">₹0</div>
+      <div class="kpi-sub" id="vPassPaidSub">ആകെ മൂല്യം: ₹0</div>
     </div>
 
-    <!-- =================================================================== -->
-    <!-- 1. THE DAILY COLLECTION REPORT (AS PER VARYING TICKET PRICE)        -->
-    <!-- =================================================================== -->
-    <section class="dash-card">
-      <div class="dash-card-header">
-        <h2 class="dash-card-title">1. Daily Collection Report (By Ticket Price)</h2>
-        <span class="badge badge-light border" id="dailyReportMeta">0 days recorded</span>
+    <div class="kpi red">
+      <div class="kpi-label" data-i18n="kpiPassDueLabel">പാസ് &amp; സീസൺ ടിക്കറ്റ് കുടിശ്ശിക</div>
+      <div class="kpi-val" id="vPassDue">₹0</div>
+      <div class="kpi-sub" id="vPassDueSub">ഇനി ലഭിക്കാനുള്ള തുക</div>
+    </div>
+
+    <div class="kpi blue">
+      <div class="kpi-label" data-i18n="kpiExpLabel">ആകെ ചെലവുകൾ (അംഗീകരിച്ചത്)</div>
+      <div class="kpi-val" id="vExpTotal">₹0</div>
+      <div class="kpi-sub" id="vExpSub">0 ചെലവുകൾ</div>
+    </div>
+  </section>
+
+  <!-- 2. Season Ticket & Volunteer Pass Breakdown -->
+  <section class="section">
+    <div class="sec-head">
+      <h2 data-i18n="secPassTitle">സീസൺ ടിക്കറ്റ് &amp; വളണ്ടിയർ പാസ് വിവരങ്ങൾ</h2>
+      <span id="secPassSummary">ലഭിച്ചത്: ₹0 · കുടിശ്ശിക: ₹0</span>
+    </div>
+    <div class="pass-grid">
+      <!-- Season Ticket -->
+      <div class="pass-box">
+        <h3>
+          <span data-i18n="stTitle">സീസൺ ടിക്കറ്റ് (Season Ticket)</span>
+          <span class="badge" id="stQtyBadge">0 എണ്ണം</span>
+        </h3>
+        <div class="stat-row">
+          <span data-i18n="lblTotalVal">ആകെ ടിക്കറ്റ് തുക</span>
+          <strong id="stPrice">₹0</strong>
+        </div>
+        <div class="stat-row">
+          <span data-i18n="lblReceived">ലഭിച്ച തുക (Paid)</span>
+          <strong class="paid-txt" id="stPaid">₹0</strong>
+        </div>
+        <div class="stat-row">
+          <span data-i18n="lblDue">ലഭിക്കാനുള്ള കുടിശ്ശിക (Due)</span>
+          <strong class="due-txt" id="stDue">₹0</strong>
+        </div>
       </div>
-      <div class="table-responsive">
-        <table class="table table-hover mb-0">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Ticket Price Breakdown (Price × Sold)</th>
-              <th class="text-right">Total Tickets Sold</th>
-              <th class="text-right">Daily Collection (₹)</th>
-            </tr>
-          </thead>
-          <tbody id="dailyCollectionBody">
-            <tr><td colspan="4" class="text-center text-muted py-4">Loading daily collections...</td></tr>
-          </tbody>
-          <tfoot id="dailyCollectionFoot"></tfoot>
-        </table>
+
+      <!-- Volunteer Pass -->
+      <div class="pass-box">
+        <h3>
+          <span data-i18n="vpTitle">വളണ്ടിയർ പാസ് (Volunteer Pass)</span>
+          <span class="badge" id="vpQtyBadge">0 എണ്ണം</span>
+        </h3>
+        <div class="stat-row">
+          <span data-i18n="lblTotalVal">ആകെ പാസ് തുക</span>
+          <strong id="vpPrice">₹0</strong>
+        </div>
+        <div class="stat-row">
+          <span data-i18n="lblReceived">ലഭിച്ച തുക (Paid)</span>
+          <strong class="paid-txt" id="vpPaid">₹0</strong>
+        </div>
+        <div class="stat-row">
+          <span data-i18n="lblDue">ലഭിക്കാനുള്ള കുടിശ്ശിക (Due)</span>
+          <strong class="due-txt" id="vpDue">₹0</strong>
+        </div>
       </div>
+    </div>
+  </section>
+
+  <!-- 3. Match Collections & Expense Category Breakdown -->
+  <div class="split">
+    <section class="section">
+      <div class="sec-head">
+        <h2 data-i18n="secColStageTitle">മത്സരങ്ങൾ തിരിച്ചുള്ള കളക്ഷൻ</h2>
+        <span id="colStageTotal">₹0</span>
+      </div>
+      <div id="colStageBars"></div>
     </section>
 
-    <!-- =================================================================== -->
-    <!-- 2. SEASON TICKET & VOLUNTEER PASS ISSUED (AMOUNT & DUES)            -->
-    <!-- =================================================================== -->
-    <section class="dash-card">
-      <div class="dash-card-header">
-        <h2 class="dash-card-title">2. Season Ticket &amp; Volunteer Pass Summary</h2>
-        <span class="badge badge-light border">Active Issued Passes</span>
+    <section class="section">
+      <div class="sec-head">
+        <h2 data-i18n="secExpCatTitle">വിഭാഗം തിരിച്ചുള്ള ചെലവുകൾ</h2>
+        <span id="expCatTotal">₹0</span>
       </div>
-      <div class="table-responsive">
-        <table class="table table-hover mb-0">
-          <thead>
-            <tr>
-              <th>Pass Category</th>
-              <th class="text-right">Records</th>
-              <th class="text-right">No. of Passes Issued</th>
-              <th class="text-right">Total Issued Amount (₹)</th>
-              <th class="text-right">Amount Collected (₹)</th>
-              <th class="text-right">Balance Dues (₹)</th>
-            </tr>
-          </thead>
-          <tbody id="passSummaryBody">
-            <tr><td colspan="6" class="text-center text-muted py-4">Loading pass summary...</td></tr>
-          </tbody>
-          <tfoot id="passSummaryFoot"></tfoot>
-        </table>
-      </div>
+      <div id="expCatBars"></div>
+      <div class="pending-note" id="pendingNote"></div>
     </section>
+  </div>
 
-    <!-- =================================================================== -->
-    <!-- 3. TABLE OF EXPENSES MADE (NO BUDGET)                               -->
-    <!-- =================================================================== -->
-    <section class="dash-card">
-      <div class="dash-card-header">
-        <h2 class="dash-card-title">3. Expenses Made</h2>
-        <input type="text" id="expenseSearch" class="form-control form-control-sm" style="max-width: 260px;" placeholder="Filter expenses..." oninput="renderExpenseTable()" />
-      </div>
-      <div class="table-responsive">
-        <table class="table table-hover mb-0">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Category</th>
-              <th>Description</th>
-              <th>Paid To</th>
-              <th>Mode</th>
-              <th class="text-right">Amount (₹)</th>
-            </tr>
-          </thead>
-          <tbody id="expenseTableBody">
-            <tr><td colspan="6" class="text-center text-muted py-4">Loading expenses...</td></tr>
-          </tbody>
-          <tfoot id="expenseTableFoot"></tfoot>
-        </table>
-      </div>
-    </section>
-  </main>
+  <!-- 4. Recent Collections Table -->
+  <section class="section">
+    <div class="sec-head">
+      <h2 data-i18n="secColListTitle">ദിവസേനയുള്ള കളക്ഷൻ വിവരങ്ങൾ</h2>
+      <span id="colListCount">0 എൻട്രികൾ</span>
+    </div>
+    <div class="tbl-wrap" id="colTable"></div>
+  </section>
 
-  <script>
-    // Paste your Google Apps Script Web App URL here:
-    const API_URL = 'https://script.google.com/macros/s/AKfycbw-PAK-cJq1aPq0Lfh5ZC-DsJcF62c_GjQs9apLcB_dIbsSP4mfo_hrwHdsq1EyNHUIQg/exec';
+  <!-- 5. Approved Expenses Table -->
+  <section class="section">
+    <div class="sec-head">
+      <h2 data-i18n="secExpListTitle">അംഗീകരിച്ച ചെലവുകളുടെ പട്ടിക</h2>
+      <span id="expListCount">0 എൻട്രികൾ</span>
+    </div>
+    <div class="tbl-wrap" id="expTable"></div>
+  </section>
+</main>
 
-    let dashboardData = {
-      expenses: [],
-      passSummary: { vp: { n: 0, qty: 0, price: 0, paid: 0 }, st: { n: 0, qty: 0, price: 0, paid: 0 } },
-      ticketSummary: { totalTickets: 0, totalAmount: 0, byDate: [], byTier: [] },
-      tickets: []
-    };
+<script>
+/* =====================  CONFIGURATION  ===================== */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbx6i8rO3povgFqPMgPequijirEY2v1e9iQ04x0a6gNHy04Kr1bqg0ubCv82zd1uZsRuyA/exec',
+  CURRENCY: '₹',
+  LOCALE: 'en-IN',
+  AUTO_REFRESH_SEC: 30
+};
+/* =========================================================== */
 
-    const fmtINR = n => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
+let lang = 'ml'; // Default language: Malayalam
+let appData = {
+  collections: [],
+  expenses: [],
+  passSummary: { vp: { n: 0, qty: 0, price: 0, paid: 0 }, st: { n: 0, qty: 0, price: 0, paid: 0 } },
+  pendingCount: 0
+};
 
-    async function loadDashboard() {
-      const btn = document.getElementById('refreshBtn');
-      btn.disabled = true;
-      btn.textContent = 'Loading...';
+const I18N = {
+  ml: {
+    tTitle: 'പുലരി ഗോൾഡൻ കപ്പ്',
+    tSub: 'ടൂർണമെന്റ് കളക്ഷൻ, പാസ് & ചെലവ് വിവരങ്ങൾ',
+    btnRefresh: '↻ പുതുക്കുക',
+    syncing: 'വിവരങ്ങൾ ശേഖരിക്കുന്നു...',
+    updated: 'പുതുക്കിയ സമയം:',
+    offline: 'Google Sheet-മായി ബന്ധിപ്പിക്കാൻ സാധിച്ചില്ല',
+    errLoad: 'Google Sheet-ൽ നിന്ന് വിവരങ്ങൾ ലഭ്യമായില്ല. ഇന്റർനെറ്റ് അല്ലെങ്കിൽ Apps Script ലിങ്ക് പരിശോധിക്കുക.',
+    kpiColLabel: 'ആകെ ഗേറ്റ് കളക്ഷൻ',
+    kpiPassPaidLabel: 'സീസൺ ടിക്കറ്റ് & വളണ്ടിയർ പാസ് (ലഭിച്ചത്)',
+    kpiPassDueLabel: 'പാസ് & സീസൺ ടിക്കറ്റ് കുടിശ്ശിക',
+    kpiExpLabel: 'ആകെ ചെലവുകൾ (അംഗീകരിച്ചത്)',
+    secPassTitle: 'സീസൺ ടിക്കറ്റ് & വളണ്ടിയർ പാസ് വിവരങ്ങൾ',
+    stTitle: 'സീസൺ ടിക്കറ്റ് (Season Ticket)',
+    vpTitle: 'വളണ്ടിയർ പാസ് (Volunteer Pass)',
+    lblTotalVal: 'ആകെ മൂല്യം',
+    lblReceived: 'ലഭിച്ച തുക (Paid)',
+    lblDue: 'ലഭിക്കാനുള്ള കുടിശ്ശിക (Due)',
+    secColStageTitle: 'മത്സരങ്ങൾ തിരിച്ചുള്ള കളക്ഷൻ',
+    secExpCatTitle: 'വിഭാഗം തിരിച്ചുള്ള ചെലവുകൾ',
+    secColListTitle: 'ദിവസേനയുള്ള കളക്ഷൻ വിവരങ്ങൾ',
+    secExpListTitle: 'അംഗീകരിച്ച ചെലവുകളുടെ പട്ടിക',
+    entries: 'എൻട്രികൾ',
+    entry: 'എൻട്രി',
+    items: 'എണ്ണം',
+    totalValSub: 'ആകെ മൂല്യം:',
+    dueSub: 'ഇനി ലഭിക്കാനുള്ള തുക',
+    receivedShort: 'ലഭിച്ചത്:',
+    dueShort: 'കുടിശ്ശിക:',
+    pendingMsg: (n) => `${n} ചെലവുകൾ അഡ്മിൻ അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നു (മുകളിൽ ഉൾപ്പെടുത്തിയിട്ടില്ല).`,
+    emptyCol: 'കളക്ഷൻ വിവരങ്ങളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.',
+    emptyExp: 'അംഗീകരിച്ച ചെലവുകളൊന്നും ഇതുവരെയില്ല.',
+    thDate: 'തീയതി',
+    thStage: 'മത്സരം / ഘട്ടം',
+    thType: 'വിഭാഗം',
+    thMode: 'രീതി',
+    thBy: 'ശേഖരിച്ചത് / നൽകിയത്',
+    thDesc: 'വിവരണം',
+    thPaidTo: 'നൽകിയത് ആർക്ക്',
+    thAmount: 'തുക'
+  },
+  en: {
+    tTitle: 'Pulari Golden Cup',
+    tSub: 'Tournament Collections, Passes & Expenses Dashboard',
+    btnRefresh: '↻ Refresh',
+    syncing: 'Syncing with Google Sheet...',
+    updated: 'Last updated:',
+    offline: 'Unable to connect to Google Sheet',
+    errLoad: 'Could not load data from Google Sheets. Please check your connection or Apps Script deployment.',
+    kpiColLabel: 'Total Gate Collections',
+    kpiPassPaidLabel: 'Season Ticket & Volunteer Pass (Received)',
+    kpiPassDueLabel: 'Pass & Season Ticket Due Amount',
+    kpiExpLabel: 'Total Expenses (Approved)',
+    secPassTitle: 'Season Ticket & Volunteer Pass Summary',
+    stTitle: 'Season Ticket',
+    vpTitle: 'Volunteer Pass',
+    lblTotalVal: 'Total Value',
+    lblReceived: 'Amount Received',
+    lblDue: 'Balance Due',
+    secColStageTitle: 'Collections by Match / Stage',
+    secExpCatTitle: 'Expenses by Category',
+    secColListTitle: 'Daily Match Collections',
+    secExpListTitle: 'Approved Expenses',
+    entries: 'entries',
+    entry: 'entry',
+    items: 'issued',
+    totalValSub: 'Total value:',
+    dueSub: 'Pending balance to collect',
+    receivedShort: 'Received:',
+    dueShort: 'Due:',
+    pendingMsg: (n) => `${n} expense ${n === 1 ? 'entry is' : 'entries are'} pending admin approval (excluded above).`,
+    emptyCol: 'No collections recorded yet.',
+    emptyExp: 'No approved expenses recorded yet.',
+    thDate: 'Date',
+    thStage: 'Match / Stage',
+    thType: 'Category / Type',
+    thMode: 'Mode',
+    thBy: 'Collected / Added By',
+    thDesc: 'Description',
+    thPaidTo: 'Paid To',
+    thAmount: 'Amount'
+  }
+};
 
-      try {
-        let data;
-        if (!API_URL || API_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL') {
-          document.getElementById('demoBanner').style.display = 'block';
-          data = getDemoData();
-        } else {
-          document.getElementById('demoBanner').style.display = 'none';
-          const res = await fetch(API_URL);
-          data = await res.json();
-          if (!data.ok) throw new Error(data.error || 'Failed to load dashboard');
-        }
+const STAGE_ML = {
+  '1st Match': 'ഒന്നാം മത്സരം (1st Match)',
+  '2nd Match': 'രണ്ടാം മത്സരം (2nd Match)',
+  '3rd Match': 'മൂന്നാം മത്സരം (3rd Match)',
+  '1st Quarter-Final': 'ഒന്നാം ക്വാർട്ടർ ഫൈനൽ',
+  '2nd Quarter-Final': 'രണ്ടാം ക്വാർട്ടർ ഫൈനൽ',
+  '3rd Quarter-Final': 'മൂന്നാം ക്വാർട്ടർ ഫൈനൽ',
+  '4th Quarter-Final': 'നാലാം ക്വാർട്ടർ ഫൈനൽ',
+  'Semi-Final 1 – 1st Leg': 'സെമി ഫൈനൽ 1 – ഒന്നാം പാദം',
+  'Semi-Final 1 – 2nd Leg': 'സെമി ഫൈനൽ 1 – രണ്ടാം പാദം',
+  'Semi-Final 2 – 1st Leg': 'സെമി ഫൈനൽ 2 – ഒന്നാം പാദം',
+  'Semi-Final 2 – 2nd Leg': 'സെമി ഫൈനൽ 2 – രണ്ടാം പാദം',
+  'Final': 'ഫൈനൽ (Final)'
+};
 
-        dashboardData = data;
-        renderAll();
-      } catch (err) {
-        alert('Error loading dashboard: ' + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Refresh Data';
-      }
-    }
+const CAT_ML = {
+  'Ground & Pitch': 'ഗ്രൗണ്ടും പിച്ചും',
+  'Referees & Officials': 'റഫറിമാരും ഒഫീഷ്യൽസും',
+  'Prizes & Trophies': 'സമ്മാനങ്ങളും ട്രോഫികളും',
+  'Jerseys & Kits': 'ജഴ്സിയും കിറ്റുകളും',
+  'Food & Refreshments': 'ഭക്ഷണവും വെള്ളവും',
+  'Medical & First Aid': 'മെഡിക്കൽ & ഫസ്റ്റ് എയ്ഡ്',
+  'Sound, Lights & Decor': 'സൗണ്ട്, ലൈറ്റ് & ഡെക്കറേഷൻ',
+  'Printing & Publicity': 'പ്രിന്റിംഗും പരസ്യവും',
+  'Transport': 'യാത്രാ ചെലവ് (Transport)',
+  'Security & Volunteers': 'സെക്യൂരിറ്റി & വളണ്ടിയർമാർ',
+  'Miscellaneous': 'മറ്റു ചെലവുകൾ'
+};
 
- function renderAll() {
-  renderDailyCollectionTable();
-  renderPassTable();
-  renderExpenseTable();
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => CONFIG.CURRENCY + Number(n || 0).toLocaleString(CONFIG.LOCALE, { maximumFractionDigits: 2 });
+const fmtDate = d => {
+  if (!d) return '';
+  const x = new Date(String(d).slice(0, 10) + 'T00:00:00');
+  return isNaN(x) ? d : x.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+};
+const trStage = s => (lang === 'ml' && STAGE_ML[s]) ? STAGE_ML[s] : s;
+const trCat = c => (lang === 'ml' && CAT_ML[c]) ? CAT_ML[c] : c;
+
+function setLanguage(newLang) {
+  lang = newLang;
+  document.documentElement.lang = lang;
+  $('#btnMl').classList.toggle('active', lang === 'ml');
+  $('#btnEn').classList.toggle('active', lang === 'en');
+
+  const t = I18N[lang];
+  $('#tTitle').textContent = t.tTitle;
+  $('#tSub').textContent = t.tSub;
+  $('#btnRefresh').textContent = t.btnRefresh;
+  document.title = t.tTitle;
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key]) el.textContent = t[key];
+  });
+
+  render();
 }
 
-    // 1. Daily Collection Report (grouped by Date & Ticket Price)
-    function renderDailyCollectionTable() {
-      const tbody = document.getElementById('dailyCollectionBody');
-      const tfoot = document.getElementById('dailyCollectionFoot');
-      const ts = dashboardData.ticketSummary || {};
-      const rawTickets = dashboardData.tickets || [];
+$('#btnMl').onclick = () => setLanguage('ml');
+$('#btnEn').onclick = () => setLanguage('en');
+$('#btnRefresh').onclick = () => fetchSheetData(false);
 
-      // Group by date -> price tier so varying ticket prices per day are clearly shown
-      const dateMap = {};
+async function fetchSheetData(silent) {
+  const t = I18N[lang];
+  if (!silent) $('#syncText').textContent = t.syncing;
 
-      if (rawTickets.length > 0) {
-        rawTickets.forEach(t => {
-          const d = t.date || 'Unknown';
-          const p = Number(t.price) || 0;
-          const q = Number(t.qty) || 0;
-          const amt = Number(t.total) || (p * q);
+  try {
+    const res = await fetch(CONFIG.API_URL);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Sheet read error');
 
-          if (!dateMap[d]) dateMap[d] = { date: d, tiers: {}, totalQty: 0, totalAmt: 0 };
-          if (!dateMap[d].tiers[p]) dateMap[d].tiers[p] = { price: p, qty: 0, amt: 0 };
-          dateMap[d].tiers[p].qty += q;
-          dateMap[d].tiers[p].amt += amt;
-          dateMap[d].totalQty += q;
-          dateMap[d].totalAmt += amt;
-        });
-      } else if (Array.isArray(ts.byDate) && ts.byDate.length > 0) {
-        // Fallback if backend returns aggregated ticketSummary.byDate
-        ts.byDate.forEach(d => {
-          dateMap[d.date] = {
-            date: d.date,
-            tiers: d.tiers || {},
-            totalQty: Number(d.qty) || 0,
-            totalAmt: Number(d.total) || 0
-          };
-        });
-      }
+    appData.collections = Array.isArray(json.collections) ? json.collections : [];
+    appData.expenses = Array.isArray(json.expenses) ? json.expenses : [];
+    appData.passSummary = json.passSummary || {
+      vp: { n: 0, qty: 0, price: 0, paid: 0 },
+      st: { n: 0, qty: 0, price: 0, paid: 0 }
+    };
+    appData.pendingCount = Number(json.pendingCount || 0);
 
-      const days = Object.values(dateMap).sort((a, b) => b.date.localeCompare(a.date));
-      document.getElementById('dailyReportMeta').textContent = `${days.length} day(s) recorded`;
+    $('#errBox').innerHTML = '';
+    $('#statusDot').classList.remove('err');
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    $('#syncText').textContent = `${t.updated} ${timeStr}`;
+  } catch (err) {
+    $('#statusDot').classList.add('err');
+    $('#syncText').textContent = t.offline;
+    if (!silent) {
+      $('#errBox').innerHTML = `<div class="banner">${esc(t.errLoad)} (${esc(err.message)})</div>`;
+    }
+  }
 
-      if (days.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">No daily ticket collections recorded yet.</td></tr>';
-        tfoot.innerHTML = '';
-        document.getElementById('kpiTicketTotal').textContent = '₹0';
-        document.getElementById('kpiTicketQty').textContent = '0 tickets sold';
-        return 0;
-      }
+  render();
+}
 
-      let grandQty = 0;
-      let grandAmt = 0;
+function groupSum(list, keyFn) {
+  const map = {};
+  list.forEach(item => {
+    const k = keyFn(item) || 'Other';
+    map[k] = (map[k] || 0) + Number(item.amount || 0);
+  });
+  return Object.entries(map).sort((a, b) => b[1] - a[1]);
+}
 
-      tbody.innerHTML = days.map(day => {
-        grandQty += day.totalQty;
-        grandAmt += day.totalAmt;
+function render() {
+  const t = I18N[lang];
+  const cols = appData.collections;
+  const exps = appData.expenses;
+  const ps = appData.passSummary;
 
-        const tierList = Object.values(day.tiers).sort((a, b) => a.price - b.price);
-        const tierBadges = tierList.length > 0
-          ? tierList.map(tr => `<span class="badge-price mr-1 mb-1 d-inline-block">₹${tr.price} × ${tr.qty} = ${fmtINR(tr.amt)}</span>`).join(' ')
-          : '<span class="text-muted small">All ticket tiers combined</span>';
+  const vp = ps.vp || { n: 0, qty: 0, price: 0, paid: 0 };
+  const st = ps.st || { n: 0, qty: 0, price: 0, paid: 0 };
 
-        return `
+  // Totals
+  const colTotal = cols.reduce((s, c) => s + Number(c.amount || 0), 0);
+  const expTotal = exps.reduce((s, e) => s + Number(e.amount || 0), 0);
+
+  const stDue = Math.max(0, Number(st.price || 0) - Number(st.paid || 0));
+  const vpDue = Math.max(0, Number(vp.price || 0) - Number(vp.paid || 0));
+  const totalPassPrice = Number(st.price || 0) + Number(vp.price || 0);
+  const totalPassPaid = Number(st.paid || 0) + Number(vp.paid || 0);
+  const totalPassDue = stDue + vpDue;
+
+  // 1. Hero KPIs
+  $('#vColTotal').textContent = money(colTotal);
+  $('#vColSub').textContent = `${cols.length} ${cols.length === 1 ? t.entry : t.entries}`;
+
+  $('#vPassPaid').textContent = money(totalPassPaid);
+  $('#vPassPaidSub').textContent = `${t.totalValSub} ${money(totalPassPrice)}`;
+
+  $('#vPassDue').textContent = money(totalPassDue);
+  $('#vPassDueSub').textContent = t.dueSub;
+
+  $('#vExpTotal').textContent = money(expTotal);
+  $('#vExpSub').textContent = `${exps.length} ${exps.length === 1 ? t.entry : t.entries}`;
+
+  // 2. Season Ticket & Volunteer Pass Breakdown
+  $('#secPassSummary').textContent = `${t.receivedShort} ${money(totalPassPaid)} · ${t.dueShort} ${money(totalPassDue)}`;
+
+  $('#stQtyBadge').textContent = `${st.qty || 0} ${t.items}`;
+  $('#stPrice').textContent = money(st.price || 0);
+  $('#stPaid').textContent = money(st.paid || 0);
+  $('#stDue').textContent = money(stDue);
+
+  $('#vpQtyBadge').textContent = `${vp.qty || 0} ${t.items}`;
+  $('#vpPrice').textContent = money(vp.price || 0);
+  $('#vpPaid').textContent = money(vp.paid || 0);
+  $('#vpDue').textContent = money(vpDue);
+
+  // 3. Stage & Category Bars
+  const byStage = groupSum(cols, c => c.stage);
+  const maxStage = Math.max(1, ...byStage.map(x => x[1]));
+  $('#colStageTotal').textContent = money(colTotal);
+  $('#colStageBars').innerHTML = byStage.length
+    ? byStage.map(([k, v]) => `
+        <div class="bar-item">
+          <div class="bar-top"><span>${esc(trStage(k))}</span><b>${esc(money(v))}</b></div>
+          <div class="track"><div class="fill gold" style="width:${(v / maxStage * 100).toFixed(1)}%"></div></div>
+        </div>
+      `).join('')
+    : `<div class="empty">${esc(t.emptyCol)}</div>`;
+
+  const byCat = groupSum(exps, e => e.category);
+  const maxCat = Math.max(1, ...byCat.map(x => x[1]));
+  $('#expCatTotal').textContent = money(expTotal);
+  $('#expCatBars').innerHTML = byCat.length
+    ? byCat.map(([k, v]) => `
+        <div class="bar-item">
+          <div class="bar-top"><span>${esc(trCat(k))}</span><b>${esc(money(v))}</b></div>
+          <div class="track"><div class="fill" style="width:${(v / maxCat * 100).toFixed(1)}%"></div></div>
+        </div>
+      `).join('')
+    : `<div class="empty">${esc(t.emptyExp)}</div>`;
+
+  $('#pendingNote').textContent = appData.pendingCount > 0 ? t.pendingMsg(appData.pendingCount) : '';
+
+  // 4. Collections Table
+  const sortedCols = cols.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  $('#colListCount').textContent = `${sortedCols.length} ${sortedCols.length === 1 ? t.entry : t.entries}`;
+  $('#colTable').innerHTML = sortedCols.length
+    ? `<table>
+        <thead>
           <tr>
-            <td><strong>${esc(day.date)}</strong></td>
-            <td style="white-space: normal;">${tierBadges}</td>
-            <td class="text-right">${day.totalQty.toLocaleString('en-IN')}</td>
-            <td class="text-right font-weight-bold">${fmtINR(day.totalAmt)}</td>
+            <th>${esc(t.thDate)}</th>
+            <th>${esc(t.thStage)}</th>
+            <th>${esc(t.thMode)}</th>
+            <th>${esc(t.thBy)}</th>
+            <th class="num">${esc(t.thAmount)}</th>
           </tr>
-        `;
-      }).join('');
+        </thead>
+        <tbody>
+          ${sortedCols.map(c => `
+            <tr>
+              <td style="white-space:nowrap">${esc(fmtDate(c.date))}</td>
+              <td>
+                <span class="tag">${esc(trStage(c.stage))}</span>
+                ${c.notes ? `<div class="sub-note">${esc(c.notes)}</div>` : ''}
+              </td>
+              <td>${esc(c.mode || '-')}</td>
+              <td>${esc(c.collectedBy || '-')}</td>
+              <td class="num"><strong>${esc(money(c.amount))}</strong></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`
+    : `<div class="empty">${esc(t.emptyCol)}</div>`;
 
-      tfoot.innerHTML = `
-        <tr>
-          <td colspan="2">Total Daily Ticket Collections</td>
-          <td class="text-right">${grandQty.toLocaleString('en-IN')}</td>
-          <td class="text-right">${fmtINR(grandAmt)}</td>
-        </tr>
-      `;
-
-      document.getElementById('kpiTicketTotal').textContent = fmtINR(grandAmt);
-      document.getElementById('kpiTicketQty').textContent = `${grandQty.toLocaleString('en-IN')} tickets sold`;
-      return grandAmt;
-    }
-
-    // 2. Season Ticket & Volunteer Pass Table (Issued Count, Issued Amount, Collected, Dues)
-    function renderPassTable() {
-      const ps = dashboardData.passSummary || {};
-      const st = ps.st || { n: 0, qty: 0, price: 0, paid: 0 };
-      const vp = ps.vp || { n: 0, qty: 0, price: 0, paid: 0 };
-
-      const rows = [
-        {
-          label: 'Season Ticket',
-          records: Number(st.n) || 0,
-          qty: Number(st.qty) || 0,
-          issuedAmt: Number(st.price) || 0,
-          paidAmt: Number(st.paid) || 0
-        },
-        {
-          label: 'Volunteer Pass',
-          records: Number(vp.n) || 0,
-          qty: Number(vp.qty) || 0,
-          issuedAmt: Number(vp.price) || 0,
-          paidAmt: Number(vp.paid) || 0
-        }
-      ];
-
-      let totRec = 0, totQty = 0, totIssued = 0, totPaid = 0, totDue = 0;
-
-      document.getElementById('passSummaryBody').innerHTML = rows.map(r => {
-        const due = Math.max(0, r.issuedAmt - r.paidAmt);
-        totRec += r.records;
-        totQty += r.qty;
-        totIssued += r.issuedAmt;
-        totPaid += r.paidAmt;
-        totDue += due;
-
-        return `
+  // 5. Expenses Table
+  const sortedExps = exps.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  $('#expListCount').textContent = `${sortedExps.length} ${sortedExps.length === 1 ? t.entry : t.entries}`;
+  $('#expTable').innerHTML = sortedExps.length
+    ? `<table>
+        <thead>
           <tr>
-            <td><strong>${esc(r.label)}</strong></td>
-            <td class="text-right">${r.records}</td>
-            <td class="text-right font-weight-bold">${r.qty}</td>
-            <td class="text-right">${fmtINR(r.issuedAmt)}</td>
-            <td class="text-right text-paid">${fmtINR(r.paidAmt)}</td>
-            <td class="text-right ${due > 0 ? 'text-due' : 'text-muted'}">${fmtINR(due)}</td>
+            <th>${esc(t.thDate)}</th>
+            <th>${esc(t.thType)}</th>
+            <th>${esc(t.thDesc)}</th>
+            <th>${esc(t.thPaidTo)}</th>
+            <th class="num">${esc(t.thAmount)}</th>
           </tr>
-        `;
-      }).join('');
+        </thead>
+        <tbody>
+          ${sortedExps.map(e => `
+            <tr>
+              <td style="white-space:nowrap">${esc(fmtDate(e.date))}</td>
+              <td><span class="tag">${esc(trCat(e.category))}</span></td>
+              <td>
+                ${esc(e.description || '')}
+                ${e.billNo ? `<div class="sub-note">Bill: ${esc(e.billNo)}</div>` : ''}
+              </td>
+              <td>${esc(e.paidTo || '-')}</td>
+              <td class="num"><strong>${esc(money(e.amount))}</strong></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`
+    : `<div class="empty">${esc(t.emptyExp)}</div>`;
+}
 
-      document.getElementById('passSummaryFoot').innerHTML = `
-        <tr>
-          <td>Total Passes</td>
-          <td class="text-right">${totRec}</td>
-          <td class="text-right">${totQty}</td>
-          <td class="text-right">${fmtINR(totIssued)}</td>
-          <td class="text-right text-paid">${fmtINR(totPaid)}</td>
-          <td class="text-right ${totDue > 0 ? 'text-due' : ''}">${fmtINR(totDue)}</td>
-        </tr>
-      `;
-
-      document.getElementById('kpiPassPaid').textContent = fmtINR(totPaid);
-      document.getElementById('kpiPassDues').textContent = `Dues: ${fmtINR(totDue)}`;
-      return { issued: totIssued, paid: totPaid, due: totDue };
-    }
-
-    // 3. Expenses Made Table (No Budget)
-    function renderExpenseTable() {
-      const tbody = document.getElementById('expenseTableBody');
-      const tfoot = document.getElementById('expenseTableFoot');
-      const allExpenses = dashboardData.expenses || [];
-      const q = (document.getElementById('expenseSearch').value || '').toLowerCase().trim();
-
-      const totalAllExpenses = allExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
-      document.getElementById('kpiExpenseTotal').textContent = fmtINR(totalAllExpenses);
-      document.getElementById('kpiExpenseCount').textContent = `${allExpenses.length} approved entries`;
-
-      const filtered = allExpenses.filter(e =>
-        !q ||
-        (e.date || '').toLowerCase().includes(q) ||
-        (e.category || '').toLowerCase().includes(q) ||
-        (e.description || '').toLowerCase().includes(q) ||
-        (e.paidTo || '').toLowerCase().includes(q)
-      );
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">No expenses found.</td></tr>';
-        tfoot.innerHTML = '';
-        return totalAllExpenses;
-      }
-
-      let shownTotal = 0;
-      tbody.innerHTML = filtered.map(e => {
-        const amt = Number(e.amount) || 0;
-        shownTotal += amt;
-        return `
-          <tr>
-            <td>${esc(e.date)}</td>
-            <td>${esc(e.category || '-')}</td>
-            <td style="white-space: normal;">${esc(e.description)}</td>
-            <td>${esc(e.paidTo || '-')}</td>
-            <td>${esc(e.mode || '-')}</td>
-            <td class="text-right font-weight-bold">${fmtINR(amt)}</td>
-          </tr>
-        `;
-      }).join('');
-
-      tfoot.innerHTML = `
-        <tr>
-          <td colspan="5">Total Expenses Made${q ? ' (Filtered)' : ''}</td>
-          <td class="text-right">${fmtINR(shownTotal)}</td>
-        </tr>
-      `;
-
-      return totalAllExpenses;
-    }
-
-    function getDemoData() {
-      return {
-        ok: true,
-        tickets: [
-          { date: '2026-11-26', price: 50, qty: 240, total: 12000 },
-          { date: '2026-11-26', price: 100, qty: 45, total: 4500 },
-          { date: '2026-11-25', price: 20, qty: 180, total: 3600 },
-          { date: '2026-11-25', price: 30, qty: 210, total: 6300 },
-          { date: '2026-11-25', price: 50, qty: 150, total: 7500 }
-        ],
-        passSummary: {
-          st: { n: 38, qty: 45, price: 22500, paid: 19000 },
-          vp: { n: 22, qty: 22, price: 0, paid: 0 }
-        },
-        expenses: [
-          { date: '2026-11-25', category: 'Ground & Maintenance', description: 'Turf leveling and line marking', paidTo: 'Malappuram Ground Works', mode: 'UPI', amount: 6500 },
-          { date: '2026-11-26', category: 'Referees & Officials', description: 'Match officials allowance', paidTo: 'Referee Panel', mode: 'Cash', amount: 8000 }
-        ]
-      };
-    }
-
-    window.addEventListener('DOMContentLoaded', loadDashboard);
-  </script>
+// Initial load & auto-refresh
+setLanguage('ml');
+fetchSheetData(false);
+setInterval(() => { if (!document.hidden) fetchSheetData(true); }, CONFIG.AUTO_REFRESH_SEC * 1000);
+</script>
 </body>
 </html>

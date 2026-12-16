@@ -922,7 +922,6 @@ function render() {
           <tr>
             <th>${esc(t.thDate)}</th>
             <th>${esc(t.thSponsor)}</th>
-            <th>${esc(t.thMode)}</th>
             <th class="num">${esc(t.thAmount)}</th>
           </tr>
         </thead>
@@ -933,8 +932,7 @@ function render() {
               <td>
                 <strong>${esc(sp.name || '-')}</strong>
                 ${sp.notes ? `<div class="sub-note">${esc(sp.notes)}</div>` : ''}
-              </td>
-              <td><span class="tag purple">${esc(sp.mode || '-')}</span></td>
+              </td>           
               <td class="num"><strong>${esc(money(sp.amount))}</strong></td>
             </tr>
           `).join('')}

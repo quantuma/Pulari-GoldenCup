@@ -235,46 +235,6 @@
     font-weight: 600;
   }
 
-  /* Pass & Season Ticket Cards */
-  .pass-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-  }
-  .pass-box {
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 18px;
-    background: #fafcfa;
-  }
-  .pass-box h3 {
-    font-size: 1rem;
-    font-weight: 700;
-    margin-bottom: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .badge {
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: var(--primary-light);
-    color: var(--primary);
-  }
-  .stat-row {
-    display: flex;
-    justify-content: space-between;
-    padding: 7px 0;
-    border-bottom: 1px dashed var(--border);
-    font-size: 0.92rem;
-  }
-  .stat-row:last-child { border-bottom: none; }
-  .stat-row strong { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .due-txt { color: var(--danger); }
-  .paid-txt { color: var(--primary); }
-
   /* Two Column Split */
   .split {
     display: grid;
@@ -565,56 +525,7 @@
     </div>
   </section>
 
-  <!-- 2. Season Ticket & Volunteer Pass Breakdown -->
-  <section class="section">
-    <div class="sec-head">
-      <h2 data-i18n="secPassTitle">സീസൺ ടിക്കറ്റ് &amp; വളണ്ടിയർ പാസ് വിവരങ്ങൾ</h2>
-      <span id="secPassSummary">ലഭിച്ചത്: ₹0 · കുടിശ്ശിക: ₹0</span>
-    </div>
-    <div class="pass-grid">
-      <!-- Season Ticket -->
-      <div class="pass-box">
-        <h3>
-          <span data-i18n="stTitle">സീസൺ ടിക്കറ്റ് (Season Ticket)</span>
-          <span class="badge" id="stQtyBadge">0 എണ്ണം</span>
-        </h3>
-        <div class="stat-row">
-          <span data-i18n="lblTotalVal">ആകെ ടിക്കറ്റ് തുക</span>
-          <strong id="stPrice">₹0</strong>
-        </div>
-        <div class="stat-row">
-          <span data-i18n="lblReceived">ലഭിച്ച തുക (Paid)</span>
-          <strong class="paid-txt" id="stPaid">₹0</strong>
-        </div>
-        <div class="stat-row">
-          <span data-i18n="lblDue">ലഭിക്കാനുള്ള കുടിശ്ശിക (Due)</span>
-          <strong class="due-txt" id="stDue">₹0</strong>
-        </div>
-      </div>
-
-      <!-- Volunteer Pass -->
-      <div class="pass-box">
-        <h3>
-          <span data-i18n="vpTitle">വളണ്ടിയർ പാസ് (Volunteer Pass)</span>
-          <span class="badge" id="vpQtyBadge">0 എണ്ണം</span>
-        </h3>
-        <div class="stat-row">
-          <span data-i18n="lblTotalVal">ആകെ പാസ് തുക</span>
-          <strong id="vpPrice">₹0</strong>
-        </div>
-        <div class="stat-row">
-          <span data-i18n="lblReceived">ലഭിച്ച തുക (Paid)</span>
-          <strong class="paid-txt" id="vpPaid">₹0</strong>
-        </div>
-        <div class="stat-row">
-          <span data-i18n="lblDue">ലഭിക്കാനുള്ള കുടിശ്ശിക (Due)</span>
-          <strong class="due-txt" id="vpDue">₹0</strong>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. Sponsorships Table -->
+  <!-- 2. Sponsorships Table -->
   <section class="section">
     <div class="sec-head">
       <h2 data-i18n="secSponListTitle">സ്പോൺസർഷിപ്പ് വിവരങ്ങൾ</h2>
@@ -623,7 +534,7 @@
     <div class="tbl-wrap" id="sponTable"></div>
   </section>
 
-  <!-- 4. Match Collections & Expense Category Breakdown -->
+  <!-- 3. Match Collections & Expense Category Breakdown -->
   <div class="split">
     <section class="section">
       <div class="sec-head">
@@ -643,7 +554,7 @@
     </section>
   </div>
 
-  <!-- 5. Recent Collections Table -->
+  <!-- 4. Recent Collections Table -->
   <section class="section">
     <div class="sec-head">
       <h2 data-i18n="secColListTitle">ദിവസേനയുള്ള കളക്ഷൻ വിവരങ്ങൾ</h2>
@@ -652,7 +563,7 @@
     <div class="tbl-wrap" id="colTable"></div>
   </section>
 
-  <!-- 6. Approved Expenses Table -->
+  <!-- 5. Approved Expenses Table -->
   <section class="section">
     <div class="sec-head">
       <h2 data-i18n="secExpListTitle">അംഗീകരിച്ച ചെലവുകളുടെ പട്ടിക</h2>
@@ -713,12 +624,6 @@ const I18N = {
     kpiExpLabel: 'ആകെ ചെലവുകൾ (അംഗീകരിച്ചത്)',
     kpiBalLabel: 'നീക്കിയിരിപ്പ് (Balance)',
     kpiBalSub: 'കളക്ഷൻ + പാസ് + സ്പോൺസർഷിപ്പ് − ചെലവ്',
-    secPassTitle: 'സീസൺ ടിക്കറ്റ് & വളണ്ടിയർ പാസ് വിവരങ്ങൾ',
-    stTitle: 'സീസൺ ടിക്കറ്റ് (Season Ticket)',
-    vpTitle: 'വളണ്ടിയർ പാസ് (Volunteer Pass)',
-    lblTotalVal: 'ആകെ മൂല്യം',
-    lblReceived: 'ലഭിച്ച തുക (Paid)',
-    lblDue: 'ലഭിക്കാനുള്ള കുടിശ്ശിക (Due)',
     secSponListTitle: 'സ്പോൺസർഷിപ്പ് വിവരങ്ങൾ',
     secColStageTitle: 'മത്സരങ്ങൾ തിരിച്ചുള്ള കളക്ഷൻ',
     secExpCatTitle: 'വിഭാഗം തിരിച്ചുള്ള ചെലവുകൾ',
@@ -728,17 +633,13 @@ const I18N = {
     entry: 'എൻട്രി',
     sponsorsPlural: 'സ്പോൺസർമാർ',
     sponsorSingular: 'സ്പോൺസർ',
-    items: 'എണ്ണം',
     totalValSub: 'ആകെ മൂല്യം:',
-    receivedShort: 'ലഭിച്ചത്:',
-    dueShort: 'കുടിശ്ശിക:',
     pendingMsg: (n) => `${n} ചെലവുകൾ അഡ്മിൻ അംഗീകാരത്തിനായി കാത്തിരിക്കുന്നു (മുകളിൽ ഉൾപ്പെടുത്തിയിട്ടില്ല).`,
     emptySpon: 'സ്പോൺസർഷിപ്പ് വിവരങ്ങളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.',
     emptyCol: 'കളക്ഷൻ വിവരങ്ങളൊന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.',
     emptyExp: 'അംഗീകരിച്ച ചെലവുകളൊന്നും ഇതുവരെയില്ല.',
     thDate: 'തീയതി',
     thSponsor: 'സ്പോൺസറുടെ പേര്',
-    thDetails: 'വിവരങ്ങൾ',
     thStage: 'മത്സരം / ഘട്ടം',
     thMode: 'രീതി',
     thBy: 'ശേഖരിച്ചത് / നൽകിയത്',
@@ -763,12 +664,6 @@ const I18N = {
     kpiExpLabel: 'Total Expenses (Approved)',
     kpiBalLabel: 'Net Balance',
     kpiBalSub: 'Collections + Passes + Sponsorships − Expenses',
-    secPassTitle: 'Season Ticket & Volunteer Pass Summary',
-    stTitle: 'Season Ticket',
-    vpTitle: 'Volunteer Pass',
-    lblTotalVal: 'Total Value',
-    lblReceived: 'Amount Received',
-    lblDue: 'Balance Due',
     secSponListTitle: 'Sponsorship Details',
     secColStageTitle: 'Collections by Match / Stage',
     secExpCatTitle: 'Expenses by Category',
@@ -778,17 +673,13 @@ const I18N = {
     entry: 'entry',
     sponsorsPlural: 'sponsors',
     sponsorSingular: 'sponsor',
-    items: 'issued',
     totalValSub: 'Total value:',
-    receivedShort: 'Received:',
-    dueShort: 'Due:',
     pendingMsg: (n) => `${n} expense ${n === 1 ? 'entry is' : 'entries are'} pending admin approval (excluded above).`,
     emptySpon: 'No sponsorships recorded yet.',
     emptyCol: 'No collections recorded yet.',
     emptyExp: 'No approved expenses recorded yet.',
     thDate: 'Date',
     thSponsor: "Sponsor's Name",
-    thDetails: 'Details',
     thStage: 'Match / Stage',
     thMode: 'Mode',
     thBy: 'Collected / Added By',
@@ -997,11 +888,8 @@ function render() {
   const expTotal = exps.reduce((s, e) => s + Number(e.amount || 0), 0);
   const sponTotal = spons.reduce((s, sp) => s + Number(sp.amount || 0), 0);
 
-  const stDue = Math.max(0, Number(st.price || 0) - Number(st.paid || 0));
-  const vpDue = Math.max(0, Number(vp.price || 0) - Number(vp.paid || 0));
   const totalPassPrice = Number(st.price || 0) + Number(vp.price || 0);
   const totalPassPaid = Number(st.paid || 0) + Number(vp.paid || 0);
-  const totalPassDue = stDue + vpDue;
 
   // Net Balance = (Total Gate Collection + Season Ticket & Volunteer Pass Received + Sponsorship Received) - Total Approved Expenses
   const netBalance = (colTotal + totalPassPaid + sponTotal) - expTotal;
@@ -1022,20 +910,7 @@ function render() {
   $('#vNetBal').textContent = (netBalance < 0 ? '-' : '') + money(Math.abs(netBalance));
   $('#kpiBalCard').classList.toggle('red', netBalance < 0);
 
-  // 2. Season Ticket & Volunteer Pass Breakdown
-  $('#secPassSummary').textContent = `${t.receivedShort} ${money(totalPassPaid)} · ${t.dueShort} ${money(totalPassDue)}`;
-
-  $('#stQtyBadge').textContent = `${st.qty || 0} ${t.items}`;
-  $('#stPrice').textContent = money(st.price || 0);
-  $('#stPaid').textContent = money(st.paid || 0);
-  $('#stDue').textContent = money(stDue);
-
-  $('#vpQtyBadge').textContent = `${vp.qty || 0} ${t.items}`;
-  $('#vpPrice').textContent = money(vp.price || 0);
-  $('#vpPaid').textContent = money(vp.paid || 0);
-  $('#vpDue').textContent = money(vpDue);
-
-  // 3. Sponsorships Table (sorted highest amount first, then most recent date)
+  // 2. Sponsorships Table (sorted highest amount first, then most recent date)
   const sortedSpons = spons.slice().sort((a, b) =>
     (Number(b.amount || 0) - Number(a.amount || 0)) ||
     String(b.date || '').localeCompare(String(a.date || ''))
@@ -1067,7 +942,7 @@ function render() {
       </table>`
     : `<div class="empty">${esc(t.emptySpon)}</div>`;
 
-  // 4. Stage & Category Bars
+  // 3. Stage & Category Bars
   const byStage = groupSum(cols, c => c.stage);
   const maxStage = Math.max(1, ...byStage.map(x => x[1]));
   $('#colStageTotal').textContent = money(colTotal);
@@ -1094,7 +969,7 @@ function render() {
 
   $('#pendingNote').textContent = appData.pendingCount > 0 ? t.pendingMsg(appData.pendingCount) : '';
 
-  // 5. Collections Table
+  // 4. Collections Table
   const sortedCols = cols.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   $('#colListCount').textContent = `${sortedCols.length} ${sortedCols.length === 1 ? t.entry : t.entries}`;
   $('#colTable').innerHTML = sortedCols.length
@@ -1125,7 +1000,7 @@ function render() {
       </table>`
     : `<div class="empty">${esc(t.emptyCol)}</div>`;
 
-  // 6. Approved Expenses Table (Date, Description, Invoice Popup Button, Amount)
+  // 5. Approved Expenses Table (Date, Description, Invoice Popup Button, Amount)
   const sortedExps = exps.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   $('#expListCount').textContent = `${sortedExps.length} ${sortedExps.length === 1 ? t.entry : t.entries}`;
   $('#expTable').innerHTML = sortedExps.length

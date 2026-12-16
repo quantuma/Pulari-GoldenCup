@@ -975,8 +975,7 @@ function render() {
         <thead>
           <tr>
             <th>${esc(t.thDate)}</th>
-            <th>${esc(t.thStage)}</th>            
-            <th>${esc(t.thBy)}</th>
+            <th>${esc(t.thStage)}</th>
             <th class="num">${esc(t.thAmount)}</th>
           </tr>
         </thead>
@@ -987,8 +986,7 @@ function render() {
               <td>
                 <span class="tag">${esc(trStage(c.stage))}</span>
                 ${c.notes ? `<div class="sub-note">${esc(c.notes)}</div>` : ''}
-              </td>
-              <td>${esc(c.collectedBy || '-')}</td>
+              </td>              
               <td class="num"><strong>${esc(money(c.amount))}</strong></td>
             </tr>
           `).join('')}

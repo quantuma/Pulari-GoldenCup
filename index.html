@@ -1000,6 +1000,8 @@ function render() {
       </table>`
     : `<div class="empty">${esc(t.emptyCol)}</div>`;
 
+
+
   // 5. Approved Expenses Table (Date, Description, Invoice Popup Button, Amount)
   const sortedExps = exps.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
   $('#expListCount').textContent = `${sortedExps.length} ${sortedExps.length === 1 ? t.entry : t.entries}`;
@@ -1008,6 +1010,7 @@ function render() {
         <thead>
           <tr>
             <th>${esc(t.thDate)}</th>
+       <th>${esc(t.thType)}</th>
             <th>${esc(t.thDesc)}</th>
             <th class="center">${esc(t.thInvoice)}</th>
             <th class="num">${esc(t.thAmount)}</th>
@@ -1020,6 +1023,7 @@ function render() {
             return `
               <tr>
                 <td style="white-space:nowrap">${esc(fmtDate(e.date))}</td>
+              <td><span class="tag">${esc(trCat(e.category))}</span></td>
                 <td>
                   ${esc(e.description || '-')}
                   ${e.billNo ? `<div class="sub-note">Bill: ${esc(e.billNo)}</div>` : ''}

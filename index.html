@@ -934,7 +934,47 @@ function render() {
       </table>`
     : `<div class="empty">${esc(t.emptySpon)}</div>`;
 
-   
+const byStage = groupSum(cols, c => c.stage);
+  const maxStage = Math.max(1, ...byStage.map(x => x[1]));
+  $('#colStageTotal').textContent = money(colTotal);
+  $('#colStageBars').innerHTML = byStage.length
+    ? byStage.map(([k, v]) => `
+        <div class="bar-item">
+          <div class="bar-top"><span>${esc(trStage(k))}</span><b>${esc(money(v))}</b></div>
+          <div class="track"><div class="fill gold" style="width:${(v / maxStage * 100).toFixed(1)}%"></div></div>
+        </div>
+      `).join('')
+    : `<div class="empty">${esc(t.emptyCol)}</div>`;
+
+  $('#expCatTotal').textContent = money(expTotal);
+
+
+  // 3. Stage & Category Bars
+  const byStage = groupSum(cols, c => c.stage);
+  const maxStage = Math.max(1, ...byStage.map(x => x[1]));
+  $('#colStageTotal').textContent = money(colTotal);
+  $('#colStageBars').innerHTML = byStage.length
+    ? byStage.map(([k, v]) => `
+        <div class="bar-item">
+          <div class="bar-top"><span>${esc(trStage(k))}</span><b>${esc(money(v))}</b></div>
+          <div class="track"><div class="fill gold" style="width:${(v / maxStage * 100).toFixed(1)}%"></div></div>
+        </div>
+      `).join('')
+    : `<div class="empty">${esc(t.emptyCol)}</div>`;
+
+  const byCat = groupSum(exps, e => e.category);
+  const maxCat = Math.max(1, ...byCat.map(x => x[1]));
+  $('#expCatTotal').textContent = money(expTotal);
+  $('#expCatBars').innerHTML = byCat.length
+    ? byCat.map(([k, v]) => `
+        <div class="bar-item">
+          <div class="bar-top"><span>${esc(trCat(k))}</span><b>${esc(money(v))}</b></div>
+          <div class="track"><div class="fill" style="width:${(v / maxCat * 100).toFixed(1)}%"></div></div>
+        </div>
+      `).join('')
+    : `<div class="empty">${esc(t.emptyExp)}</div>`;
+
+  $('#pendingNote').textContent = appData.pendingCount > 0 ? t.pendingMsg(appData.pendingCount) : '';
 
   // 4. Collections Table
   const sortedCols = cols.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));

@@ -536,7 +536,13 @@
 
   <!-- 3. Match Collections & Expense Category Breakdown -->
   <div class="split">
- 
+    <section class="section">
+      <div class="sec-head">
+        <h2 data-i18n="secColStageTitle">മത്സരങ്ങൾ തിരിച്ചുള്ള കളക്ഷൻ</h2>
+        <span id="colStageTotal">₹0</span>
+      </div>
+      <div id="colStageBars"></div>
+    </section>
 
     <section class="section">
       <div class="sec-head">
@@ -933,21 +939,6 @@ function render() {
         </tbody>
       </table>`
     : `<div class="empty">${esc(t.emptySpon)}</div>`;
-
-const byStage = groupSum(cols, c => c.stage);
-  const maxStage = Math.max(1, ...byStage.map(x => x[1]));
-  $('#colStageTotal').textContent = money(colTotal);
-  $('#colStageBars').innerHTML = byStage.length
-    ? byStage.map(([k, v]) => `
-        <div class="bar-item">
-          <div class="bar-top"><span>${esc(trStage(k))}</span><b>${esc(money(v))}</b></div>
-          <div class="track"><div class="fill gold" style="width:${(v / maxStage * 100).toFixed(1)}%"></div></div>
-        </div>
-      `).join('')
-    : `<div class="empty">${esc(t.emptyCol)}</div>`;
-
-  $('#expCatTotal').textContent = money(expTotal);
-
 
   // 3. Stage & Category Bars
   const byStage = groupSum(cols, c => c.stage);
